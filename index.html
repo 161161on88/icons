@@ -73,8 +73,9 @@
             if (!res.ok) throw new Error(res.status === 403 ? "GitHub API 限制，請稍後再試" : "讀取失敗");
             const data = await res.json();
             
-            // 過濾掉 html, md 檔案，並提取所需資訊
-            allFiles = data.filter(f => !/\.(html|md)$/i.test(f.name) && !f.name.startsWith('.'))
+            // 過濾掉 html, md 及網站圖示系統檔，並提取所需資訊
+            const ignoredFiles = new Set(['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']);
+            allFiles = data.filter(f => !/\.(html|md)$/i.test(f.name) && !f.name.startsWith('.') && !ignoredFiles.has(f.name.toLowerCase()))
                            .map(f => ({
                                name: f.name,
                                size: (f.size / 1024).toFixed(1),
